@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic sign CNN: draw a sign, see it classified</title>
+  <meta name="description" content="Draw one of ten traffic signs on a 19 × 19 grid. A convolutional network written from scratch in NumPy classifies it, running in your browser.">
+  <meta name="theme-color" content="#0B4F8F">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="model.js">
+  <link rel="preload" href="model.json" as="fetch" crossorigin>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#board">Skip to the drawing grid</a>
+
+  <header class="masthead">
+    <p class="brand">Traffic sign CNN</p>
+    <a class="source" href="https://github.com/malakh727/cnn-predict-sign-direction">Source on GitHub</a>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Draw a traffic sign. A from-scratch CNN will name it.</h1>
+      <p class="lede">Ten signs, a 19 × 19 grid, and a convolutional network written in NumPy by hand, ported to run here in your browser. Nothing you draw leaves this page.</p>
+    </section>
+
+    <section class="workbench" aria-label="Draw and classify">
+      <div class="drawing">
+        <div class="plate plate--board">
+          <canvas id="board" class="board" width="456" height="456" tabindex="0"
+                  role="application" aria-roledescription="drawing grid"
+                  aria-label="Drawing grid, 19 by 19 cells"
+                  aria-describedby="board-help"></canvas>
+        </div>
+
+        <div class="controls">
+          <div class="tool" role="group" aria-label="Tool">
+            <button type="button" class="tool__btn" id="tool-draw" aria-pressed="true">Draw</button>
+            <button type="button" class="tool__btn" id="tool-erase" aria-pressed="false">Erase</button>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn--quiet" id="clear">Clear</button>
+            <button type="button" class="btn btn--primary" id="classify" disabled>Classify</button>
+          </div>
+        </div>
+
+        <p class="help" id="board-help">
+          Drag to paint cells with the selected tool. With a mouse, right-drag always erases.
+          With the keyboard, use the arrow keys to move and Space to paint.
+        </p>
+        <p class="visually-hidden" id="cursor-status" aria-live="polite"></p>
+        <p class="visually-hidden" id="result-status" role="status"></p>
+      </div>
+
+      <section class="result" aria-labelledby="result-title" data-state="empty">
+        <h2 class="result__title" id="result-title">Prediction</h2>
+
+        <p class="result__empty" id="result-empty">Loading the model…</p>
+
+        <div class="result__body" id="result-body" hidden>
+          <p class="result__name" id="result-name"></p>
+          <div class="result__detail">
+            <figure class="reference">
+              <div class="plate plate--ref">
+                <img id="result-image" src="signs/0-all-directions.png" alt="" width="19" height="19">
+              </div>
+              <figcaption>Reference drawing</figcaption>
+            </figure>
+            <dl class="metrics">
+              <div class="metric">
+                <dt>Confidence</dt>
+                <dd id="result-confidence"></dd>
+              </div>
+              <div class="metric">
+                <dt>Similarity to the reference</dt>
+                <dd id="result-similarity"></dd>
+              </div>
+            </dl>
+          </div>
+          <p class="result__note" id="result-note" hidden></p>
+
+          <h3 class="probs__title">Probability for each sign</h3>
+          <ol class="probs" id="probs"></ol>
+        </div>
+      </section>
+    </section>
+
+    <section class="samples" aria-labelledby="samples-title">
+      <h2 id="samples-title">Try a sample</h2>
+      <p class="samples__lede">One drawing of each sign from <code>testing_dataset/</code>, images the model never saw during training. Pick one to load and classify it, then edit it.</p>
+      <ul class="samples__list" id="samples"></ul>
+    </section>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <p class="how__lede">The whole pipeline is NumPy and Pillow, no ML framework. The page runs the same steps in JavaScript, and a parity test checks that both give the same answer on all 500 test images.</p>
+      <ol class="steps">
+        <li>
+          <h3>Binarize</h3>
+          <p>Each image becomes a 19 × 19 grid of ink (1) and background (0): pixels darker than 128 count as ink. Your drawing is already in that form.</p>
+        </li>
+        <li>
+          <h3>Layer 0: ten fixed kernels</h3>
+          <p>Hand-designed 5 × 5 kernels for lines, diagonals, edges and L-shaped bends slide over the grid with stride 2, then ReLU and 2 × 2 max-pooling: 4 × 4 maps, one per kernel.</p>
+        </li>
+        <li>
+          <h3>Layer 1: position features</h3>
+          <p>Four 2 × 2 kernels per map, applied with stride 2 and followed by a max, reduce each map to four numbers: 40 features in all. Each feature is then divided by its largest value in the training set.</p>
+        </li>
+        <li>
+          <h3>Fully connected network</h3>
+          <p>40 inputs, 128 hidden ReLU units, 10 outputs and a softmax. Only this part is trained, with dropout of 0.2, for 700 epochs on 1,520 augmented images made from one drawing per sign.</p>
+        </li>
+        <li>
+          <h3>Answer</h3>
+          <p>The sign with the highest probability wins; that probability is the confidence. Similarity is the share of ink your drawing and the reference drawing have in common (Jaccard index).</p>
+        </li>
+      </ol>
+
+      <dl class="facts">
+        <div><dt>Course test set</dt><dd>93.0% accuracy, as reported in <code>report.md</code></dd></div>
+        <div><dt><code>testing_dataset/</code></dt><dd>93.5% (187 of 200), held out from training</dd></div>
+        <div><dt>Model size</dt><dd>6,538 trained weights and biases</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built by Malak Hasan Mansour for a university AI and machine learning course. Code, training scripts and the desktop version are on <a href="https://github.com/malakh727/cnn-predict-sign-direction">GitHub</a>.</p>
+  </footer>
+
+  <noscript><p class="noscript">This demo needs JavaScript to run the model in your browser.</p></noscript>
+</body>
+</html>
