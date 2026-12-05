@@ -499,9 +499,22 @@ main,
 
 .sample__label {
   font-size: 0.8125rem;
-  overflow-wrap: anywhere;
+  /* Break between words, never inside one ("direction/s"); hyphenate if a
+     single word still can't fit. */
+  overflow-wrap: normal;
+  hyphens: auto;
   line-height: 1.25;
   text-align: center;
+}
+
+@media (max-width: 30rem) {
+  .sample {
+    padding-inline: 0.1rem;
+  }
+
+  .sample__label {
+    font-size: 0.75rem;
+  }
 }
 
 /* ── How it works ───────────────────────────────────────────────────────── */
