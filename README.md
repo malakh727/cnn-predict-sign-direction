@@ -5,7 +5,7 @@ framework) that recognises 10 traffic signs drawn on a 19 × 19 black-and-white
 grid. It comes with a desktop drawing app (tkinter) and a static web demo that
 runs the same model in the browser.
 
-**Live demo:** coming soon — see [DEPLOY.md](DEPLOY.md)
+**Live demo:** https://cnn-sign-demo.pages.dev
 
 Built by Malak Hasan Mansour for a university AI and machine learning course
 (see [report.md](report.md)).

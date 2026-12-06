@@ -55,9 +55,8 @@ if `web/` isn't on that branch yet.
 8. Open the `https://<name>.pages.dev` URL it shows. If you get a DNS error
    straight away, wait a few minutes. Check that you can draw, that
    **Classify** gives a result, and that the sample buttons work.
-9. In `README.md`, replace the line
-   `**Live demo:** coming soon — see [DEPLOY.md](DEPLOY.md)` with the real URL,
-   then commit and push.
+9. Make sure the **Live demo** line in `README.md` shows the real URL
+   (currently `https://cnn-sign-demo.pages.dev`).
 
 Optional:
 
